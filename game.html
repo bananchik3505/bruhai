@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesto & Maasika Korvumäng</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gradient-to-b from-green-100 to-blue-100 min-h-screen">
+  <div class="max-w-3xl mx-auto p-6">
+    <h1 class="text-4xl font-bold text-center mb-6">Pesto & Maasika Korvumäng</h1>
+    <p class="text-center text-gray-700 mb-4">Kasuta <strong>Parem/Nool</strong> nuppe või hiirt, et korv liigutada. Püüa pesto ( +5 ) ja ära lase maasikat ( -10 ) alla kukkuda!</p>
+    <div id="gameArea" class="relative w-full h-[500px] border-2 border-gray-300 rounded-xl overflow-hidden bg-white shadow-sm">
+      <div id="basket" class="absolute bottom-5 left-1/2 -translate-x-1/2 w-24 h-14 bg-yellow-400 border-4 border-amber-600 rounded-lg shadow-lg"></div>
+    </div>
+    <div class="mt-4 flex justify-between text-lg font-medium text-gray-700">
+      <span>Skor: <span id="score">0</span></span>
+      <span>Elud: <span id="lives">3</span></span>
+      <span>Mängu staatus: <span id="status">mängus</span></span>
+    </div>
+    <button id="restartBtn" class="mt-6 w-full bg-gray-900 text-white py-3 rounded-lg hover:bg-gray-800 transition">Taasta mäng</button>
+  </div>
+
+  <script>
+    const area = document.getElementById('gameArea');
+    const basket = document.getElementById('basket');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const statusEl = document.getElementById('status');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let score = 0;
+    let lives = 3;
+    let basketX = area.clientWidth / 2 - basket.clientWidth / 2;
+    let speed = 5;
+    let gameOver = false;
+
+    basket.style.left = basketX + 'px';
+
+    const items = [];
+
+    function createItem() {
+      if (gameOver) return;
+
+      const isPesto = Math.random() < 0.6;
+      const item = document.createElement('img');
+      item.className = 'absolute w-12 h-12';
+      item.style.left = Math.random() * (area.clientWidth - 48) + 'px';
+      item.style.top = '-40px';
+      if (isPesto) {
+        item.src = 'https://www.pngall.com/wp-content/uploads/5/Pesto-PNG-Image.png';
+        item.alt = 'pesto';
+      } else {
+        item.src = 'https://pngimg.com/uploads/strawberry/strawberry_PNG2633.png';
+        item.alt = 'maasika';
+      }
+      item.dataset.type = isPesto ? 'pesto' : 'maasikas';
+      area.appendChild(item);
+      items.push({ el: item, speed: 2 + Math.random() * 2 });
+    }
+
+    function updateGame() {
+      if (gameOver) return;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        const top = parseFloat(item.el.style.top);
+        item.el.style.top = top + item.speed + 'px';
+
+        const basketRect = basket.getBoundingClientRect();
+        const itemRect = item.el.getBoundingClientRect();
+
+        if (itemRect.top + itemRect.height >= basketRect.top &&
+            itemRect.left + itemRect.width > basketRect.left &&
+            itemRect.left < basketRect.left + basketRect.width) {
+          if (item.el.dataset.type === 'pesto') {
+            score += 5;
+          } else {
+            score -= 10;
+            lives -= 1;
+          }
+          scoreEl.textContent = score;
+          livesEl.textContent = lives;
+          area.removeChild(item.el);
+          items.splice(i, 1);
+        } else if (top > area.clientHeight) {
+          area.removeChild(item.el);
+          items.splice(i, 1);
+          if (item.el.dataset.type === 'pesto') {
+            lives -= 1;
+            livesEl.textContent = lives;
+          }
+        }
+      }
+
+      if (lives <= 0) {
+        gameOver = true;
+        statusEl.textContent = 'kaotatud';
+      }
+
+      requestAnimationFrame(updateGame);
+    }
+
+    function moveBasket() {
+      basket.style.left = Math.min(Math.max(basketX, 0), area.clientWidth - basket.clientWidth) + 'px';
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        basketX -= 20;
+        moveBasket();
+      }
+      if (event.key === 'ArrowRight') {
+        basketX += 20;
+        moveBasket();
+      }
+    });
+
+    area.addEventListener('mousemove', (event) => {
+      const areaRect = area.getBoundingClientRect();
+      basketX = event.clientX - areaRect.left - basket.clientWidth / 2;
+      moveBasket();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      // Lehe värskendamine tagab, et kõik mänguandmed taastuvad 100% õigesti
+      window.location.reload();
+    });
+
+    setInterval(() => {
+      if (!gameOver) createItem();
+    }, 700);
+
+    updateGame();
+  </script>
+</body>
+</html>

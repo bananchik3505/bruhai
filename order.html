@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tellimus - Kodutehtud Pesto ja Maasikad</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-white text-gray-900 font-sans">
+    <div id="app" class="min-h-screen flex items-center justify-center py-12 px-4">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <h1 class="text-3xl font-light mb-2">Tee tellimus</h1>
+                <p class="text-gray-600">Täida vorm ja me avame täidetud läkituse e-posti programmiga.</p>
+            </div>
+
+            <form id="orderForm" class="space-y-6">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nimi</label>
+                    <input type="text" id="name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">E-post</label>
+                    <input type="email" id="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Telefon</label>
+                    <input type="tel" id="phone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="product" class="block text-sm font-medium text-gray-700 mb-1">Toode</label>
+                    <select id="product" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+                        <option value="">Vali toode</option>
+                        <option value="Kodutehtud Pesto">Kodutehtud Pesto</option>
+                        <option value="Värskad Maasikad">Värskad Maasikad</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Kogus</label>
+                    <input type="number" id="quantity" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Lisateave</label>
+                    <textarea id="message" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"></textarea>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-black text-white py-3 rounded-md hover:bg-gray-800 transition-colors">Saada tellimus</button>
+            </form>
+
+            <div id="successMessage" class="hidden text-center text-green-600 font-medium">
+                Tellimus on pandud! Me avame su meiliprogrammi ja saadad selle ise.
+            </div>
+
+            <div class="text-center">
+                <a href="index.html" class="text-gray-600 hover:text-black"> Tagasi avalehele</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('orderForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const product = document.getElementById('product').value;
+            const quantity = document.getElementById('quantity').value;
+            const message = document.getElementById('message').value;
+
+            const body = encodeURIComponent(
+                `Nimi: ${name}\nEmail: ${email}\nTelefon: ${phone}\nToode: ${product}\nKogus: ${quantity}\nLisateave: ${message}`
+            );
+
+            const mailtoURL = `mailto:bananchik3505@gmail.com?subject=Uus tellimus&body=${body}`;
+            window.location.href = mailtoURL;
+
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.remove('hidden');
+            this.reset();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1453 @@
+diff --git a/c:\Users\Danii\Desktop\all stuff\Prog\projekt/perg 5/five-nights-at-pesto.html b/c:\Users\Danii\Desktop\all stuff\Prog\projekt/perg 5/five-nights-at-pesto.html
+new file mode 100644
+--- /dev/null
++++ b/c:\Users\Danii\Desktop\all stuff\Prog\projekt/perg 5/five-nights-at-pesto.html
+@@ -0,0 +1,1448 @@
++<!DOCTYPE html>
++<html lang="et">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Five Nights at Pesto</title>
++  <style>
++    :root {
++      --bg: #090909;
++      --panel: #111111;
++      --metal: #3a3a3a;
++      --metal-2: #575757;
++      --warning: #c83b1d;
++      --light: #f2d682;
++      --hud: #d4d4d4;
++      --green: #6ac45f;
++      --red: #d85959;
++      --blue: #5772c8;
++    }
++
++    * {
++      box-sizing: border-box;
++    }
++
++    body {
++      margin: 0;
++      min-height: 100vh;
++      font-family: "Trebuchet MS", Verdana, sans-serif;
++      background:
++        radial-gradient(circle at top, rgba(80, 80, 80, 0.2), transparent 30%),
++        linear-gradient(180deg, #0d0d0d 0%, #050505 100%);
++      color: #fff;
++      display: flex;
++      align-items: center;
++      justify-content: center;
++      padding: 24px;
++    }
++
++    .game-shell {
++      width: min(1200px, 100%);
++    }
++
++    .title-row {
++      display: flex;
++      justify-content: space-between;
++      gap: 16px;
++      align-items: flex-start;
++      margin-bottom: 14px;
++    }
++
++    h1 {
++      margin: 0;
++      font-size: clamp(32px, 4vw, 48px);
++      letter-spacing: 0.08em;
++      text-transform: uppercase;
++      color: #ece6d4;
++      text-shadow: 0 0 18px rgba(255, 255, 255, 0.15);
++    }
++
++    .subtitle {
++      margin: 6px 0 0;
++      color: #b9b9b9;
++      max-width: 760px;
++      line-height: 1.45;
++    }
++
++    .hud {
++      min-width: 180px;
++      border: 2px solid var(--metal-2);
++      background: rgba(0, 0, 0, 0.75);
++      padding: 12px 14px;
++      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
++    }
++
++    .hud strong {
++      color: #fff1bd;
++    }
++
++    .game-area {
++      position: relative;
++      height: min(78vh, 860px);
++      min-height: 700px;
++      overflow: hidden;
++      border: 4px solid #4e4e4e;
++      background: #000;
++      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
++    }
++
++    .scanlines::before,
++    .scanlines::after {
++      content: "";
++      position: absolute;
++      inset: 0;
++      pointer-events: none;
++    }
++
++    .scanlines::before {
++      background: repeating-linear-gradient(
++        to bottom,
++        rgba(255, 255, 255, 0.06) 0,
++        rgba(255, 255, 255, 0.06) 1px,
++        transparent 1px,
++        transparent 4px
++      );
++      opacity: 0.14;
++    }
++
++    .scanlines::after {
++      background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.46) 100%);
++    }
++
++    .office-view,
++    .camera-view,
++    .jumpscare {
++      position: absolute;
++      inset: 0;
++    }
++
++    .hidden {
++      display: none !important;
++    }
++
++    .office-view {
++      background:
++        linear-gradient(180deg, rgba(30, 30, 30, 0.7), rgba(8, 8, 8, 0.9)),
++        linear-gradient(90deg, #181818 0 16%, #272727 16% 84%, #181818 84% 100%);
++    }
++
++    .ceiling-shadow {
++      position: absolute;
++      left: 0;
++      right: 0;
++      top: 0;
++      height: 120px;
++      background: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent);
++    }
++
++    .back-wall {
++      position: absolute;
++      left: 13%;
++      right: 13%;
++      top: 8%;
++      bottom: 23%;
++      border: 2px solid #343434;
++      background:
++        radial-gradient(circle at center 10%, rgba(255, 255, 255, 0.08), transparent 22%),
++        linear-gradient(180deg, #2a2a2a 0%, #1b1b1b 50%, #121212 100%);
++      overflow: hidden;
++    }
++
++    .poster,
++    .warning-sign,
++    .desk,
++    .fan,
++    .monitor,
++    .paper {
++      position: absolute;
++    }
++
++    .poster {
++      top: 16%;
++      width: 120px;
++      height: 150px;
++      border: 2px solid #555;
++      background: linear-gradient(180deg, #544432, #231b13);
++      box-shadow: 0 0 15px rgba(0, 0, 0, 0.35);
++      padding: 10px;
++      color: #f1de9b;
++      font-size: 14px;
++      line-height: 1.2;
++      text-transform: uppercase;
++    }
++
++    .poster.left {
++      left: 7%;
++      transform: rotate(-6deg);
++    }
++
++    .poster.right {
++      right: 8%;
++      transform: rotate(5deg);
++    }
++
++    .warning-sign {
++      top: 48%;
++      left: 50%;
++      transform: translateX(-50%);
++      padding: 8px 14px;
++      border: 2px solid #7a6713;
++      background: #b39422;
++      color: #201804;
++      font-weight: 700;
++      letter-spacing: 0.08em;
++    }
++
++    .desk {
++      left: 20%;
++      right: 20%;
++      bottom: 0;
++      height: 26%;
++      background:
++        linear-gradient(180deg, #323232 0, #1d1d1d 32%, #090909 100%);
++      border-top: 4px solid #5b5b5b;
++      box-shadow: 0 -25px 35px rgba(0, 0, 0, 0.4);
++    }
++
++    .paper {
++      width: 90px;
++      height: 110px;
++      background: linear-gradient(180deg, #d7d2c2, #aba390);
++      top: 22px;
++      transform: rotate(-12deg);
++      border: 1px solid #7d786d;
++      opacity: 0.85;
++    }
++
++    .paper.one { left: 15%; }
++    .paper.two { left: 28%; transform: rotate(8deg); }
++    .paper.three { right: 18%; transform: rotate(16deg); }
++
++    .monitor {
++      left: 50%;
++      bottom: 22px;
++      transform: translateX(-50%);
++      width: 220px;
++      height: 120px;
++      border: 5px solid #1c1c1c;
++      background:
++        linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 40%),
++        linear-gradient(180deg, #1e3f31, #0a1510);
++      box-shadow: 0 0 20px rgba(18, 124, 89, 0.2);
++    }
++
++    .fan {
++      right: 14%;
++      bottom: 34px;
++      width: 82px;
++      height: 82px;
++      border-radius: 50%;
++      border: 4px solid #2e2e2e;
++      background: radial-gradient(circle, #767676 0 12%, #2d2d2d 13% 100%);
++      animation: spin 2s linear infinite;
++    }
++
++    .fan::before,
++    .fan::after {
++      content: "";
++      position: absolute;
++      left: 50%;
++      top: 50%;
++      width: 12px;
++      height: 64px;
++      margin-left: -6px;
++      margin-top: -32px;
++      border-radius: 10px;
++      background: linear-gradient(180deg, #8d8d8d, #343434);
++    }
++
++    .fan::after {
++      transform: rotate(90deg);
++    }
++
++    @keyframes spin {
++      from { transform: rotate(0deg); }
++      to { transform: rotate(360deg); }
++    }
++
++    .door-bay {
++      position: absolute;
++      top: 0;
++      width: 16%;
++      height: 100%;
++      background:
++        linear-gradient(180deg, #141414 0, #232323 20%, #111 80%, #050505 100%);
++      overflow: hidden;
++    }
++
++    .door-bay.left {
++      left: 0;
++      border-right: 3px solid #555;
++    }
++
++    .door-bay.right {
++      right: 0;
++      border-left: 3px solid #555;
++    }
++
++    .door-lamp {
++      position: absolute;
++      top: 15%;
++      width: 78%;
++      height: 38%;
++      background: radial-gradient(circle, rgba(255, 236, 152, 0.8), rgba(255, 214, 113, 0.16) 52%, transparent 78%);
++      opacity: 0;
++      transition: opacity 0.15s ease;
++      pointer-events: none;
++    }
++
++    .door-bay.left .door-lamp {
++      left: 12%;
++    }
++
++    .door-bay.right .door-lamp {
++      right: 12%;
++    }
++
++    .door-frame {
++      position: absolute;
++      top: 0;
++      bottom: 0;
++      width: 72%;
++      background:
++        linear-gradient(180deg, #434343, #1d1d1d);
++      border-left: 3px solid #777;
++      border-right: 3px solid #777;
++      overflow: hidden;
++    }
++
++    .door-bay.left .door-frame {
++      right: 4%;
++    }
++
++    .door-bay.right .door-frame {
++      left: 4%;
++    }
++
++    .door-panel {
++      position: absolute;
++      left: 0;
++      right: 0;
++      top: -86%;
++      height: 86%;
++      background:
++        repeating-linear-gradient(
++          180deg,
++          #8c8c8c 0 14px,
++          #7c7c7c 14px 28px,
++          #6b6b6b 28px 42px
++        );
++      border-bottom: 4px solid #2e2e2e;
++      transition: top 0.22s ease;
++      box-shadow: inset 0 -12px 18px rgba(0, 0, 0, 0.35);
++    }
++
++    .door-panel.closed {
++      top: 0;
++    }
++
++    .side-controls {
++      position: absolute;
++      bottom: 18%;
++      width: 62px;
++      display: flex;
++      flex-direction: column;
++      gap: 10px;
++      z-index: 3;
++    }
++
++    .side-controls.left {
++      left: calc(16% - 12px);
++    }
++
++    .side-controls.right {
++      right: calc(16% - 12px);
++    }
++
++    .control-btn {
++      border: 2px solid #7d7d7d;
++      background: linear-gradient(180deg, #343434, #161616);
++      color: #fff;
++      font-size: 12px;
++      text-transform: uppercase;
++      letter-spacing: 0.06em;
++      padding: 10px 6px;
++      cursor: pointer;
++    }
++
++    .control-btn.active-door {
++      background: linear-gradient(180deg, #7a3c3c, #3b1414);
++      border-color: #d28585;
++    }
++
++    .control-btn.active-light {
++      background: linear-gradient(180deg, #8b7731, #473c14);
++      border-color: #e4cd72;
++    }
++
++    .office-character {
++      position: absolute;
++      bottom: 18%;
++      width: 120px;
++      height: 220px;
++      opacity: 0;
++      transition: opacity 0.12s ease;
++      filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.65));
++      z-index: 2;
++    }
++
++    .office-character.visible {
++      opacity: 1;
++    }
++
++    .office-character.left {
++      left: 5.5%;
++    }
++
++    .office-character.right {
++      right: 5.5%;
++    }
++
++    .char-head,
++    .char-body,
++    .char-eye,
++    .char-mouth,
++    .char-extra,
++    .char-leaf {
++      position: absolute;
++    }
++
++    .pesto .char-head {
++      width: 88px;
++      height: 88px;
++      left: 16px;
++      top: 8px;
++      border-radius: 50%;
++      background: radial-gradient(circle at 35% 30%, #90ffad, #2d8a4d 70%);
++    }
++
++    .pesto .char-body {
++      width: 98px;
++      height: 118px;
++      left: 11px;
++      top: 78px;
++      border-radius: 44px 44px 24px 24px;
++      background: linear-gradient(180deg, #4bd476, #206d3b);
++    }
++
++    .pesto .char-eye {
++      width: 14px;
++      height: 20px;
++      top: 34px;
++      background: #fff;
++      border-radius: 40%;
++      box-shadow: inset 0 0 0 4px #111;
++    }
++
++    .pesto .char-eye.left-eye { left: 31px; }
++    .pesto .char-eye.right-eye { left: 60px; }
++
++    .pesto .char-mouth {
++      width: 28px;
++      height: 14px;
++      left: 45px;
++      top: 58px;
++      border-bottom: 4px solid #183122;
++      border-radius: 0 0 20px 20px;
++    }
++
++    .pesto .char-leaf {
++      width: 26px;
++      height: 20px;
++      background: #6ceb71;
++      border-radius: 100% 0 100% 0;
++      top: -2px;
++      left: 48px;
++      transform: rotate(-28deg);
++    }
++
++    .maasikas .char-head {
++      width: 86px;
++      height: 90px;
++      left: 18px;
++      top: 8px;
++      border-radius: 46% 46% 50% 50%;
++      background: radial-gradient(circle at 35% 25%, #ff99a8, #b31d2e 72%);
++    }
++
++    .maasikas .char-body {
++      width: 92px;
++      height: 122px;
++      left: 14px;
++      top: 78px;
++      border-radius: 42px 42px 24px 24px;
++      background: linear-gradient(180deg, #ec4055, #7a0f1d);
++    }
++
++    .maasikas .char-eye {
++      width: 14px;
++      height: 18px;
++      top: 35px;
++      background: #fff;
++      border-radius: 40%;
++      box-shadow: inset 0 0 0 4px #111;
++    }
++
++    .maasikas .char-eye.left-eye { left: 33px; }
++    .maasikas .char-eye.right-eye { left: 58px; }
++
++    .maasikas .char-mouth {
++      width: 26px;
++      height: 12px;
++      left: 46px;
++      top: 60px;
++      border-bottom: 4px solid #310b12;
++      border-radius: 0 0 20px 20px;
++    }
++
++    .maasikas .char-extra {
++      width: 34px;
++      height: 18px;
++      background: #5ccd4f;
++      border-radius: 100% 0 100% 0;
++      left: 44px;
++      top: -6px;
++      transform: rotate(-14deg);
++      box-shadow: -18px 2px 0 0 #4fb642;
++    }
++
++    .bottom-ui {
++      position: absolute;
++      left: 50%;
++      bottom: 18px;
++      transform: translateX(-50%);
++      z-index: 4;
++      display: flex;
++      gap: 14px;
++      align-items: center;
++    }
++
++    .tablet-btn,
++    .start-btn,
++    .camera-node {
++      cursor: pointer;
++    }
++
++    .tablet-btn,
++    .start-btn {
++      border: 2px solid #838383;
++      background: linear-gradient(180deg, #2d2d2d, #111);
++      color: #fff;
++      padding: 12px 20px;
++      letter-spacing: 0.08em;
++      text-transform: uppercase;
++      font-weight: 700;
++    }
++
++    .tablet-btn.active {
++      background: linear-gradient(180deg, #455e7b, #172231);
++    }
++
++    .status {
++      position: absolute;
++      left: 50%;
++      top: 22px;
++      transform: translateX(-50%);
++      z-index: 4;
++      background: rgba(0, 0, 0, 0.7);
++      border: 1px solid #555;
++      padding: 10px 14px;
++      min-width: 240px;
++      text-align: center;
++      color: #ece6d4;
++      letter-spacing: 0.04em;
++    }
++
++    .usage {
++      display: inline-flex;
++      gap: 5px;
++      margin-left: 8px;
++      vertical-align: middle;
++    }
++
++    .usage-bar {
++      width: 10px;
++      height: 18px;
++      border: 1px solid #888;
++      background: #1a1a1a;
++    }
++
++    .usage-bar.on {
++      background: #f0db75;
++    }
++
++    .camera-view {
++      background:
++        linear-gradient(180deg, rgba(10, 10, 10, 0.8), rgba(0, 0, 0, 0.94)),
++        #111;
++      padding: 24px;
++    }
++
++    .camera-main {
++      position: absolute;
++      inset: 24px 250px 120px 24px;
++      border: 3px solid #747474;
++      background: #000;
++      overflow: hidden;
++    }
++
++    .camera-scene {
++      position: absolute;
++      inset: 0;
++      background-size: cover;
++      background-position: center;
++      filter: contrast(1.02) grayscale(0.24);
++    }
++
++    .scene-stage {
++      background:
++        radial-gradient(circle at 50% 24%, rgba(255,255,255,0.18), transparent 20%),
++        linear-gradient(180deg, #38221a 0%, #1d1614 38%, #0d0d0d 100%);
++    }
++
++    .scene-dining {
++      background:
++        linear-gradient(180deg, rgba(39, 39, 39, 0.2), rgba(8, 8, 8, 0.7)),
++        repeating-linear-gradient(90deg, #242424 0 75px, #1a1a1a 75px 150px);
++    }
++
++    .scene-left-hall,
++    .scene-right-hall {
++      background:
++        linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(255, 255, 255, 0.03), rgba(0,0,0,0.72)),
++        linear-gradient(180deg, #1c1c1c, #090909);
++    }
++
++    .scene-closet {
++      background:
++        radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 34%),
++        linear-gradient(180deg, #262626, #080808);
++    }
++
++    .scene-kitchen {
++      background:
++        repeating-linear-gradient(90deg, #202020 0 50px, #2a2a2a 50px 100px),
++        linear-gradient(180deg, rgba(255,255,255,0.04), transparent 30%);
++    }
++
++    .scene-east-corner {
++      background:
++        linear-gradient(135deg, #151515 0 48%, #262626 48% 52%, #111 52% 100%);
++    }
++
++    .table {
++      position: absolute;
++      width: 120px;
++      height: 60px;
++      background: rgba(70, 70, 70, 0.74);
++      border-radius: 12px;
++      border: 2px solid rgba(130, 130, 130, 0.5);
++    }
++
++    .camera-label {
++      position: absolute;
++      left: 18px;
++      top: 14px;
++      z-index: 2;
++      font-size: 18px;
++      letter-spacing: 0.12em;
++      text-transform: uppercase;
++      background: rgba(0, 0, 0, 0.6);
++      padding: 6px 10px;
++      border: 1px solid #5c5c5c;
++    }
++
++    .camera-sub {
++      position: absolute;
++      left: 18px;
++      bottom: 14px;
++      z-index: 2;
++      color: #d7d7d7;
++      font-size: 14px;
++      background: rgba(0, 0, 0, 0.5);
++      padding: 6px 10px;
++      border: 1px solid #4e4e4e;
++    }
++
++    .camera-map {
++      position: absolute;
++      right: 24px;
++      top: 24px;
++      bottom: 120px;
++      width: 200px;
++      border: 2px solid #666;
++      background: rgba(5, 5, 5, 0.88);
++      padding: 14px;
++    }
++
++    .camera-map-grid {
++      display: grid;
++      grid-template-columns: repeat(2, 1fr);
++      gap: 10px;
++      margin-top: 18px;
++    }
++
++    .camera-node {
++      border: 1px solid #767676;
++      background: #1e1e1e;
++      color: #fff;
++      padding: 12px 10px;
++      text-align: center;
++      font-size: 13px;
++      text-transform: uppercase;
++    }
++
++    .camera-node.selected {
++      background: #4a5930;
++      border-color: #d7ea96;
++      color: #fffadb;
++    }
++
++    .camera-close {
++      position: absolute;
++      right: 24px;
++      bottom: 24px;
++      border: 2px solid #a06e6e;
++      background: linear-gradient(180deg, #6c2b2b, #2f1111);
++      color: #fff;
++      padding: 14px 22px;
++      text-transform: uppercase;
++      letter-spacing: 0.08em;
++    }
++
++    .cam-character {
++      position: absolute;
++      width: 120px;
++      height: 210px;
++      filter: drop-shadow(0 0 18px rgba(0,0,0,0.65));
++    }
++
++    .cam-character.small {
++      transform: scale(0.8);
++      transform-origin: bottom center;
++    }
++
++    .jumpscare {
++      display: none;
++      align-items: center;
++      justify-content: center;
++      flex-direction: column;
++      gap: 14px;
++      z-index: 8;
++      background:
++        radial-gradient(circle, rgba(255, 255, 255, 0.2), rgba(152, 16, 16, 0.5) 35%, rgba(0, 0, 0, 0.95) 75%);
++      animation: flash 0.12s infinite alternate;
++    }
++
++    @keyframes flash {
++      from { filter: saturate(0.85); }
++      to { filter: saturate(1.2); }
++    }
++
++    .jumpscare-text {
++      font-size: clamp(32px, 5vw, 64px);
++      text-transform: uppercase;
++      letter-spacing: 0.14em;
++      text-align: center;
++      color: #fff1e3;
++      text-shadow: 0 0 22px rgba(255, 0, 0, 0.5);
++    }
++
++    .jumpscare-figure {
++      position: relative;
++      width: 220px;
++      height: 340px;
++      transform: scale(1.25);
++    }
++
++    .noise {
++      position: absolute;
++      inset: 0;
++      opacity: 0.14;
++      pointer-events: none;
++      background:
++        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.5) 0 1px, transparent 1px),
++        radial-gradient(circle at 80% 30%, rgba(255,255,255,0.5) 0 1px, transparent 1px),
++        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.35) 0 1px, transparent 1px);
++      background-size: 24px 24px, 32px 32px, 18px 18px;
++    }
++
++    .footer {
++      margin-top: 14px;
++      display: flex;
++      justify-content: space-between;
++      align-items: center;
++      gap: 18px;
++      color: #b7b7b7;
++      font-size: 14px;
++    }
++
++    @media (max-width: 900px) {
++      body {
++        padding: 12px;
++      }
++
++      .title-row,
++      .footer {
++        flex-direction: column;
++        align-items: stretch;
++      }
++
++      .game-area {
++        min-height: 760px;
++      }
++
++      .camera-main {
++        inset: 18px 18px 240px 18px;
++      }
++
++      .camera-map {
++        top: auto;
++        right: 18px;
++        left: 18px;
++        bottom: 86px;
++        width: auto;
++        height: 138px;
++      }
++
++      .camera-map-grid {
++        grid-template-columns: repeat(4, 1fr);
++      }
++    }
++  </style>
++</head>
++<body>
++  <div class="game-shell">
++    <div class="title-row">
++      <div>
++        <h1>Five Nights at Pesto</h1>
++        <p class="subtitle">Originaalse FNaF office-loopi moodi versioon, kus Pesto tuleb vasakult nagu Bonnie ja Maasikas paremalt nagu Chica. Kaamerad, uksed, tuled, power ja jumpscare'id töötavad koos.</p>
++      </div>
++      <div class="hud">
++        <div><strong>Aeg:</strong> <span id="timeLabel">12 AM</span></div>
++        <div><strong>Night:</strong> <span id="nightLabel">1</span></div>
++        <div><strong>Power:</strong> <span id="powerLabel">100</span>%</div>
++        <div>
++          <strong>Usage:</strong>
++          <span class="usage" id="usageMeter">
++            <span class="usage-bar"></span>
++            <span class="usage-bar"></span>
++            <span class="usage-bar"></span>
++            <span class="usage-bar"></span>
++            <span class="usage-bar"></span>
++          </span>
++        </div>
++      </div>
++    </div>
++
++    <div class="game-area scanlines">
++      <div class="status" id="status">Vajuta Start, siis hoia Pesto vasakust uksest ja Maasikas paremast uksest väljas.</div>
++
++      <section class="office-view" id="officeView">
++        <div class="ceiling-shadow"></div>
++
++        <div class="door-bay left">
++          <div class="door-lamp" id="leftLamp"></div>
++          <div class="office-character pesto left" id="leftOfficeCharacter">
++            <div class="char-head"></div>
++            <div class="char-body"></div>
++            <div class="char-eye left-eye"></div>
++            <div class="char-eye right-eye"></div>
++            <div class="char-mouth"></div>
++            <div class="char-leaf"></div>
++          </div>
++          <div class="door-frame">
++            <div class="door-panel" id="leftDoorPanel"></div>
++          </div>
++        </div>
++
++        <div class="door-bay right">
++          <div class="door-lamp" id="rightLamp"></div>
++          <div class="office-character maasikas right" id="rightOfficeCharacter">
++            <div class="char-head"></div>
++            <div class="char-body"></div>
++            <div class="char-eye left-eye"></div>
++            <div class="char-eye right-eye"></div>
++            <div class="char-mouth"></div>
++            <div class="char-extra"></div>
++          </div>
++          <div class="door-frame">
++            <div class="door-panel" id="rightDoorPanel"></div>
++          </div>
++        </div>
++
++        <div class="back-wall">
++          <div class="poster left">Pesto<br>Party<br>Jam</div>
++          <div class="poster right">Maasika<br>Berry<br>Show</div>
++          <div class="warning-sign">CELEBRATE</div>
++
++          <div class="desk">
++            <div class="paper one"></div>
++            <div class="paper two"></div>
++            <div class="paper three"></div>
++            <div class="monitor"></div>
++            <div class="fan"></div>
++          </div>
++        </div>
++
++        <div class="side-controls left">
++          <button class="control-btn" id="leftLightBtn">Light</button>
++          <button class="control-btn" id="leftDoorBtn">Door</button>
++        </div>
++
++        <div class="side-controls right">
++          <button class="control-btn" id="rightLightBtn">Light</button>
++          <button class="control-btn" id="rightDoorBtn">Door</button>
++        </div>
++
++        <div class="bottom-ui">
++          <button class="tablet-btn" id="cameraBtn">Open Cameras</button>
++          <button class="start-btn" id="startBtn">Start Night</button>
++        </div>
++      </section>
++
++      <section class="camera-view hidden" id="cameraView">
++        <div class="camera-main scanlines">
++          <div class="camera-label" id="cameraLabel">Show Stage</div>
++          <div class="camera-sub" id="cameraSub">Vaata, kus Pesto ja Maasikas parajasti on.</div>
++          <div class="camera-scene scene-stage" id="cameraScene">
++            <div class="noise"></div>
++          </div>
++        </div>
++
++        <aside class="camera-map">
++          <strong>Camera Map</strong>
++          <div class="camera-map-grid" id="cameraNodes"></div>
++        </aside>
++
++        <button class="camera-close" id="closeCameraBtn">Close Monitor</button>
++      </section>
++
++      <section class="jumpscare" id="jumpscare">
++        <div class="jumpscare-text" id="jumpscareText">Pesto sai su kätte</div>
++        <div class="jumpscare-figure pesto" id="jumpscareFigure">
++          <div class="char-head"></div>
++          <div class="char-body"></div>
++          <div class="char-eye left-eye"></div>
++          <div class="char-eye right-eye"></div>
++          <div class="char-mouth"></div>
++          <div class="char-leaf"></div>
++        </div>
++      </section>
++    </div>
++
++    <div class="footer">
++      <div>Juhtimine: `Door` sulgeb või avab ukse, `Light` näitab, kas keegi on ukse taga, ja `Open Cameras` avab monitori.</div>
++      <div>AI: Pesto liigub vasakul rajal, Maasikas paremal rajal, nagu Bonnie ja Chica esimeses FNaF-is.</div>
++    </div>
++  </div>
++
++  <script>
++    const officeView = document.getElementById("officeView");
++    const cameraView = document.getElementById("cameraView");
++    const cameraBtn = document.getElementById("cameraBtn");
++    const closeCameraBtn = document.getElementById("closeCameraBtn");
++    const startBtn = document.getElementById("startBtn");
++    const statusEl = document.getElementById("status");
++    const timeLabel = document.getElementById("timeLabel");
++    const nightLabel = document.getElementById("nightLabel");
++    const powerLabel = document.getElementById("powerLabel");
++    const usageBars = [...document.querySelectorAll(".usage-bar")];
++    const leftDoorBtn = document.getElementById("leftDoorBtn");
++    const rightDoorBtn = document.getElementById("rightDoorBtn");
++    const leftLightBtn = document.getElementById("leftLightBtn");
++    const rightLightBtn = document.getElementById("rightLightBtn");
++    const leftLamp = document.getElementById("leftLamp");
++    const rightLamp = document.getElementById("rightLamp");
++    const leftDoorPanel = document.getElementById("leftDoorPanel");
++    const rightDoorPanel = document.getElementById("rightDoorPanel");
++    const leftOfficeCharacter = document.getElementById("leftOfficeCharacter");
++    const rightOfficeCharacter = document.getElementById("rightOfficeCharacter");
++    const jumpscare = document.getElementById("jumpscare");
++    const jumpscareText = document.getElementById("jumpscareText");
++    const jumpscareFigure = document.getElementById("jumpscareFigure");
++    const cameraScene = document.getElementById("cameraScene");
++    const cameraLabel = document.getElementById("cameraLabel");
++    const cameraSub = document.getElementById("cameraSub");
++    const cameraNodes = document.getElementById("cameraNodes");
++
++    const cameras = [
++      { id: "stage", name: "Show Stage", className: "scene-stage", note: "Alguskoht mõlemale tegelasele." },
++      { id: "dining", name: "Dining Area", className: "scene-dining", note: "Peamine söögiala laudadega." },
++      { id: "leftHall", name: "West Hall", className: "scene-left-hall", note: "Pesto liigub siit vasaku ukse poole." },
++      { id: "closet", name: "Supply Closet", className: "scene-closet", note: "Pesto võib siia seisma jääda." },
++      { id: "rightHall", name: "East Hall", className: "scene-right-hall", note: "Maasikas liigub siit parema ukse poole." },
++      { id: "kitchen", name: "Kitchen", className: "scene-kitchen", note: "Maasika vahepeatus tagumises alas." },
++      { id: "eastCorner", name: "East Corner", className: "scene-east-corner", note: "Viimane kaamera enne paremat ust." }
++    ];
++
++    const animatronics = {
++      pesto: {
++        name: "Pesto",
++        side: "left",
++        route: ["stage", "dining", "leftHall", "closet", "leftDoor"],
++        position: 0,
++        ai: 2,
++        officeEl: leftOfficeCharacter,
++        figureClass: "pesto",
++        attackPending: false
++      },
++      maasikas: {
++        name: "Maasikas",
++        side: "right",
++        route: ["stage", "dining", "kitchen", "rightHall", "eastCorner", "rightDoor"],
++        position: 0,
++        ai: 2,
++        officeEl: rightOfficeCharacter,
++        figureClass: "maasikas",
++        attackPending: false
++      }
++    };
++
++    const state = {
++      running: false,
++      cameraOpen: false,
++      selectedCamera: "stage",
++      leftDoorClosed: false,
++      rightDoorClosed: false,
++      leftLightOn: false,
++      rightLightOn: false,
++      power: 100,
++      night: 1,
++      hour: 12,
++      timerIds: [],
++      drainedOut: false
++    };
++
++    function createCameraNodes() {
++      cameraNodes.innerHTML = "";
++      cameras.forEach((cam) => {
++        const node = document.createElement("button");
++        node.className = "camera-node";
++        node.textContent = cam.name.replace(" ", "\n");
++        node.addEventListener("click", () => {
++          state.selectedCamera = cam.id;
++          renderCamera();
++        });
++        node.dataset.cameraId = cam.id;
++        cameraNodes.appendChild(node);
++      });
++    }
++
++    function buildCharacterMarkup(type, extraClass = "") {
++      if (type === "pesto") {
++        return `
++          <div class="cam-character pesto ${extraClass}">
++            <div class="char-head"></div>
++            <div class="char-body"></div>
++            <div class="char-eye left-eye"></div>
++            <div class="char-eye right-eye"></div>
++            <div class="char-mouth"></div>
++            <div class="char-leaf"></div>
++          </div>
++        `;
++      }
++      return `
++        <div class="cam-character maasikas ${extraClass}">
++          <div class="char-head"></div>
++          <div class="char-body"></div>
++          <div class="char-eye left-eye"></div>
++          <div class="char-eye right-eye"></div>
++          <div class="char-mouth"></div>
++          <div class="char-extra"></div>
++        </div>
++      `;
++    }
++
++    function cameraDecor(cameraId) {
++      if (cameraId === "dining") {
++        return `
++          <div class="table" style="left: 13%; top: 55%;"></div>
++          <div class="table" style="left: 40%; top: 38%;"></div>
++          <div class="table" style="left: 64%; top: 58%;"></div>
++        `;
++      }
++      if (cameraId === "stage") {
++        return `
++          <div style="position:absolute;left:8%;right:8%;bottom:10%;height:24%;background:linear-gradient(180deg,#6b3b2f,#1d130f);border-top:3px solid rgba(255,255,255,0.25);"></div>
++          <div style="position:absolute;left:12%;top:0;bottom:14%;width:12%;background:linear-gradient(180deg,#8a2626,#381111);"></div>
++          <div style="position:absolute;right:12%;top:0;bottom:14%;width:12%;background:linear-gradient(180deg,#8a2626,#381111);"></div>
++        `;
++      }
++      if (cameraId === "closet") {
++        return `<div style="position:absolute;left:20%;right:20%;top:18%;bottom:14%;border:3px solid rgba(130,130,130,0.45);"></div>`;
++      }
++      if (cameraId === "kitchen") {
++        return `
++          <div style="position:absolute;left:12%;top:22%;width:28%;height:18%;border:2px solid rgba(255,255,255,0.35);background:rgba(65,65,65,0.35);"></div>
++          <div style="position:absolute;right:16%;bottom:20%;width:24%;height:20%;border:2px solid rgba(255,255,255,0.35);background:rgba(65,65,65,0.35);"></div>
++        `;
++      }
++      return "";
++    }
++
++    function cameraCharacterPositions(cameraId) {
++      const positions = {
++        stage: {
++          pesto: "left: 28%; bottom: 12%;",
++          maasikas: "left: 52%; bottom: 12%;"
++        },
++        dining: {
++          pesto: "left: 24%; bottom: 14%;",
++          maasikas: "left: 60%; bottom: 10%;"
++        },
++        leftHall: {
++          pesto: "left: 54%; bottom: 8%;"
++        },
++        closet: {
++          pesto: "left: 36%; bottom: 8%;"
++        },
++        rightHall: {
++          maasikas: "left: 22%; bottom: 8%;"
++        },
++        kitchen: {
++          maasikas: "left: 56%; bottom: 8%;"
++        },
++        eastCorner: {
++          maasikas: "left: 50%; bottom: 8%;"
++        }
++      };
++      return positions[cameraId] || {};
++    }
++
++    function renderCamera() {
++      const current = cameras.find((cam) => cam.id === state.selectedCamera);
++      cameraScene.className = `camera-scene ${current.className}`;
++      cameraLabel.textContent = current.name;
++      cameraSub.textContent = current.note;
++
++      cameraScene.innerHTML = `${cameraDecor(current.id)}<div class="noise"></div>`;
++      const charPositions = cameraCharacterPositions(current.id);
++
++      Object.values(animatronics).forEach((animatronic) => {
++        const location = animatronic.route[animatronic.position];
++        if (location === current.id && charPositions[animatronic.name.toLowerCase()]) {
++          cameraScene.insertAdjacentHTML(
++            "beforeend",
++            buildCharacterMarkup(animatronic.name.toLowerCase(), "small").replace(
++              '<div class="cam-character',
++              `<div class="cam-character" style="${charPositions[animatronic.name.toLowerCase()]}"`
++            )
++          );
++        }
++      });
++
++      [...cameraNodes.children].forEach((node) => {
++        node.classList.toggle("selected", node.dataset.cameraId === state.selectedCamera);
++      });
++    }
++
++    function setStatus(message) {
++      statusEl.textContent = message;
++    }
++
++    function currentUsage() {
++      let usage = 1;
++      if (state.leftDoorClosed) usage += 1;
++      if (state.rightDoorClosed) usage += 1;
++      if (state.leftLightOn) usage += 1;
++      if (state.rightLightOn) usage += 1;
++      if (state.cameraOpen) usage += 1;
++      return usage;
++    }
++
++    function renderUsage() {
++      const usage = currentUsage();
++      usageBars.forEach((bar, index) => {
++        bar.classList.toggle("on", index < usage);
++      });
++    }
++
++    function renderDoors() {
++      leftDoorPanel.classList.toggle("closed", state.leftDoorClosed);
++      rightDoorPanel.classList.toggle("closed", state.rightDoorClosed);
++      leftDoorBtn.classList.toggle("active-door", state.leftDoorClosed);
++      rightDoorBtn.classList.toggle("active-door", state.rightDoorClosed);
++    }
++
++    function renderLights() {
++      leftLamp.style.opacity = state.leftLightOn ? "1" : "0";
++      rightLamp.style.opacity = state.rightLightOn ? "1" : "0";
++      leftLightBtn.classList.toggle("active-light", state.leftLightOn);
++      rightLightBtn.classList.toggle("active-light", state.rightLightOn);
++
++      const pestoAtDoor = animatronics.pesto.route[animatronics.pesto.position] === "leftDoor";
++      const maasikasAtDoor = animatronics.maasikas.route[animatronics.maasikas.position] === "rightDoor";
++
++      leftOfficeCharacter.classList.toggle("visible", state.leftLightOn && pestoAtDoor);
++      rightOfficeCharacter.classList.toggle("visible", state.rightLightOn && maasikasAtDoor);
++    }
++
++    function renderHud() {
++      timeLabel.textContent = `${state.hour} AM`;
++      nightLabel.textContent = state.night;
++      powerLabel.textContent = Math.max(0, Math.ceil(state.power));
++      renderUsage();
++    }
++
++    function updateAll() {
++      renderHud();
++      renderDoors();
++      renderLights();
++      renderCamera();
++    }
++
++    function clearTimers() {
++      state.timerIds.forEach((id) => clearInterval(id));
++      state.timerIds = [];
++    }
++
++    function resetAnimatronics() {
++      animatronics.pesto.position = 0;
++      animatronics.maasikas.position = 0;
++      animatronics.pesto.ai = 2 + (state.night - 1);
++      animatronics.maasikas.ai = 3 + (state.night - 1);
++      animatronics.pesto.attackPending = false;
++      animatronics.maasikas.attackPending = false;
++    }
++
++    function resetNight() {
++      clearTimers();
++      state.running = false;
++      state.cameraOpen = false;
++      state.leftDoorClosed = false;
++      state.rightDoorClosed = false;
++      state.leftLightOn = false;
++      state.rightLightOn = false;
++      state.power = 100;
++      state.hour = 12;
++      state.drainedOut = false;
++      state.selectedCamera = "stage";
++      officeView.classList.remove("hidden");
++      cameraView.classList.add("hidden");
++      jumpscare.style.display = "none";
++      resetAnimatronics();
++      startBtn.textContent = "Start Night";
++      cameraBtn.classList.remove("active");
++      updateAll();
++    }
++
++    function startNight() {
++      resetNight();
++      state.running = true;
++      startBtn.textContent = "Restart Night";
++      setStatus("Night algas. Kasuta kaameraid targalt ja ära raiska power'it.");
++
++      state.timerIds.push(setInterval(tickPower, 1000));
++      state.timerIds.push(setInterval(tickClock, 6000));
++      state.timerIds.push(setInterval(() => moveAnimatronic(animatronics.pesto), 3600));
++      state.timerIds.push(setInterval(() => moveAnimatronic(animatronics.maasikas), 4200));
++    }
++
++    function tickPower() {
++      if (!state.running) return;
++      const drain = 0.1 + currentUsage() * 0.18;
++      state.power -= drain;
++      if (state.power <= 0) {
++        state.power = 0;
++        powerOut();
++      }
++      renderHud();
++    }
++
++    function powerOut() {
++      if (state.drainedOut) return;
++      state.drainedOut = true;
++      state.leftDoorClosed = false;
++      state.rightDoorClosed = false;
++      state.leftLightOn = false;
++      state.rightLightOn = false;
++      state.cameraOpen = false;
++      officeView.classList.remove("hidden");
++      cameraView.classList.add("hidden");
++      cameraBtn.classList.remove("active");
++      setStatus("Power otsas. Kontor jäi pimedaks...");
++      updateAll();
++      clearTimers();
++      state.running = false;
++
++      window.setTimeout(() => {
++        const attacker = Math.random() < 0.5 ? animatronics.pesto : animatronics.maasikas;
++        triggerJumpscare(attacker, "Power otsas");
++      }, 2800);
++    }
++
++    function tickClock() {
++      if (!state.running) return;
++      state.hour += 1;
++      if (state.hour >= 6) {
++        winNight();
++        return;
++      }
++
++      if (state.hour >= 2) animatronics.pesto.ai += 1;
++      if (state.hour >= 3) animatronics.maasikas.ai += 1;
++      if (state.hour >= 4) {
++        animatronics.pesto.ai += 1;
++        animatronics.maasikas.ai += 1;
++      }
++
++      renderHud();
++      setStatus(`${state.hour} AM. Mõlemad muutuvad agressiivsemaks.`);
++    }
++
++    function winNight() {
++      clearTimers();
++      state.running = false;
++      setStatus(`6 AM! Öö ${state.night} on läbitud.`);
++      if (state.night < 5) {
++        state.night += 1;
++        startBtn.textContent = "Start Next Night";
++      } else {
++        startBtn.textContent = "Play Again";
++        setStatus("Sa elasid kõik 5 ööd üle.");
++      }
++      renderHud();
++    }
++
++    function moveAnimatronic(animatronic) {
++      if (!state.running || state.drainedOut) return;
++
++      const moveChance = Math.min(0.25 + animatronic.ai * 0.07, 0.85);
++      if (Math.random() > moveChance) return;
++
++      const currentLocation = animatronic.route[animatronic.position];
++      const atLastStop = animatronic.position >= animatronic.route.length - 1;
++
++      if (!atLastStop) {
++        animatronic.position += 1;
++        const newLocation = animatronic.route[animatronic.position];
++        if (newLocation === "leftDoor" || newLocation === "rightDoor") {
++          const sideLabel = animatronic.side === "left" ? "vasaku" : "parema";
++          setStatus(`${animatronic.name} jõudis ${sideLabel} ukse taha.`);
++          scheduleAttack(animatronic);
++        } else {
++          setStatus(`${animatronic.name} liikus edasi kaameratesse: ${newLocation}.`);
++        }
++      } else {
++        scheduleAttack(animatronic);
++      }
++
++      updateAll();
++    }
++
++    function scheduleAttack(animatronic) {
++      if (animatronic.attackPending || !state.running) return;
++      animatronic.attackPending = true;
++      window.setTimeout(() => {
++        animatronic.attackPending = false;
++        resolveAttack(animatronic);
++      }, 2200);
++    }
++
++    function resolveAttack(animatronic) {
++      if (!state.running) return;
++      const isLeft = animatronic.side === "left";
++      const correctDoorClosed = isLeft ? state.leftDoorClosed : state.rightDoorClosed;
++      const atDoor = animatronic.route[animatronic.position] === (isLeft ? "leftDoor" : "rightDoor");
++      if (!atDoor) return;
++
++      if (correctDoorClosed) {
++        animatronic.position = Math.max(1, animatronic.position - 2);
++        setStatus(`${animatronic.name} põrkas suletud ukse taha ja taandus tagasi.`);
++        updateAll();
++        return;
++      }
++
++      triggerJumpscare(animatronic, "Uks jäi lahti");
++    }
++
++    function triggerJumpscare(animatronic, reason) {
++      clearTimers();
++      state.running = false;
++      officeView.classList.add("hidden");
++      cameraView.classList.add("hidden");
++      cameraBtn.classList.remove("active");
++      jumpscareText.textContent = `${animatronic.name} sai su kätte`;
++      jumpscareFigure.className = `jumpscare-figure ${animatronic.figureClass}`;
++      jumpscareFigure.innerHTML = animatronic.figureClass === "pesto"
++        ? `
++          <div class="char-head"></div>
++          <div class="char-body"></div>
++          <div class="char-eye left-eye"></div>
++          <div class="char-eye right-eye"></div>
++          <div class="char-mouth"></div>
++          <div class="char-leaf"></div>
++        `
++        : `
++          <div class="char-head"></div>
++          <div class="char-body"></div>
++          <div class="char-eye left-eye"></div>
++          <div class="char-eye right-eye"></div>
++          <div class="char-mouth"></div>
++          <div class="char-extra"></div>
++        `;
++      jumpscare.style.display = "flex";
++      setStatus(`${reason}. Vajuta Restart Night, et uuesti proovida.`);
++      startBtn.textContent = "Restart Night";
++    }
++
++    function toggleCamera() {
++      if (!state.running || state.drainedOut) return;
++      state.cameraOpen = !state.cameraOpen;
++      officeView.classList.toggle("hidden", state.cameraOpen);
++      cameraView.classList.toggle("hidden", !state.cameraOpen);
++      cameraBtn.classList.toggle("active", state.cameraOpen);
++      renderHud();
++      renderCamera();
++    }
++
++    function useLight(side) {
++      if (!state.running || state.drainedOut) return;
++      const prop = side === "left" ? "leftLightOn" : "rightLightOn";
++      state[prop] = !state[prop];
++      renderLights();
++
++      const enemy = side === "left" ? animatronics.pesto : animatronics.maasikas;
++      const atDoor = enemy.route[enemy.position] === `${side}Door`;
++      if (state[prop]) {
++        setStatus(atDoor ? `${enemy.name} on ${side === "left" ? "vasaku" : "parema"} ukse taga.` : "Koridor on tühi.");
++      }
++
++      renderHud();
++    }
++
++    function toggleDoor(side) {
++      if (!state.running || state.drainedOut) return;
++      const prop = side === "left" ? "leftDoorClosed" : "rightDoorClosed";
++      state[prop] = !state[prop];
++      renderDoors();
++      renderHud();
++      setStatus(`${side === "left" ? "Vasak" : "Parem"} uks ${state[prop] ? "suleti" : "avati"}.`);
++    }
++
++    leftLightBtn.addEventListener("click", () => useLight("left"));
++    rightLightBtn.addEventListener("click", () => useLight("right"));
++    leftDoorBtn.addEventListener("click", () => toggleDoor("left"));
++    rightDoorBtn.addEventListener("click", () => toggleDoor("right"));
++    cameraBtn.addEventListener("click", toggleCamera);
++    closeCameraBtn.addEventListener("click", () => {
++      if (state.cameraOpen) toggleCamera();
++    });
++    startBtn.addEventListener("click", startNight);
++
++    createCameraNodes();
++    resetNight();
++  </script>
++</body>
++</html>
